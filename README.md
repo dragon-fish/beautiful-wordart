@@ -24,7 +24,19 @@ const { seed, width, height, element } = await render(document.querySelector('#p
 - `render()` 会清空容器并插入一张固定像素尺寸的海报，尺寸为 1600×900、1200×1200 或 1080×1350 之一。需要缩放时请对 `element` 加 `transform`。
 - 返回的 Promise 在字体加载完成并且标题排版收敛后才 resolve，最多等 10 秒。截图前请先 await 它。
 - 样式会自动注入一次，全部收在 `.wordart` 之下。
-- 传入 `fonts: [{ family, weight }]` 时只使用这些已声明的字体，不会访问网络。
+- `fonts` 可以换掉整套字体，每项写成 `{ family, weight, css? }`。带 `css` 的字体被随机选中时才去加载那份 CSS；不带的视为页面上已经声明过。默认字体表导出为 `FONTS`，比如换 CDN：
+
+  ```js
+  import { render, FONTS } from 'wordart'
+
+  render(el, {
+    fonts: FONTS.map((f) => ({
+      ...f,
+      // registry.npmmirror.com/@chinese-fonts/<pkg>/<ver>/files/dist/… → cdn.jsdelivr.net/npm/@chinese-fonts/<pkg>@<ver>/dist/…
+      css: f.css.replace(/^https:\/\/registry\.npmmirror\.com\/(@chinese-fonts\/[^/]+)\/([^/]+)\/files\//, 'https://cdn.jsdelivr.net/npm/$1@$2/'),
+    })),
+  })
+  ```
 
 ## 字体
 

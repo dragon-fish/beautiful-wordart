@@ -12,6 +12,9 @@ import STYLE from './style.js'
 
 export const DEFAULT_TEXT = '我 已经 完全 学会了 设计'
 
+/** The default font set (see fonts.js): the base face first, then the web fonts. */
+export const FONTS = [...Fonts.LOCAL, ...Fonts.WEB]
+
 export const randomSeed = () => Math.random().toString(36).slice(2, 10)
 
 const injectStyle = () => {
@@ -24,10 +27,10 @@ const injectStyle = () => {
 
 /**
  * @param {HTMLElement} container
- * @param {{ text?: string, seed?: string, fonts?: { family: string, weight: number }[] }} [options]
+ * @param {{ text?: string, seed?: string, fonts?: { family: string, weight: number, css?: string }[] }} [options]
  *   text: spaces split it into chunks; without spaces it is cut into 1–3 character chunks.
- *   fonts: use only these already-declared faces and load nothing from the network
- *   (offline hosts such as the Xiaohongshu mini tool).
+ *   fonts: pick from these instead of FONTS. A font with `css` has that stylesheet
+ *   loaded when picked; one without is assumed to be declared on the page already.
  * @returns {Promise<{ seed: string, width: number, height: number, element: HTMLElement }>}
  */
 export function render(container, { text, seed, fonts } = {}) {
@@ -242,8 +245,8 @@ export function render(container, { text, seed, fonts } = {}) {
   const { WEB: WEB_FONTS, LOCAL: LOCAL_FONTS, style: fontStyle } = Fonts
   const usedFonts = new Set()
   const pickFont = () => {
-    if (fonts) return pick(fonts)
-    const f = chance(0.3) ? pick(LOCAL_FONTS) : pick(WEB_FONTS)
+    // the default draw must stay as is: shared links rely on seed → same poster
+    const f = fonts ? pick(fonts) : chance(0.3) ? pick(LOCAL_FONTS) : pick(WEB_FONTS)
     if (f.css) usedFonts.add(f)
     return f
   }
@@ -412,9 +415,7 @@ export function render(container, { text, seed, fonts } = {}) {
     }
   }
   drawText(base)
-  const ready = fonts
-    ? document.fonts.ready.then(fit)
-    : Fonts.load([...LOCAL_FONTS, ...usedFonts], () => drawText(base)).then(fit)
+  const ready = Fonts.load([...(fonts ? [] : LOCAL_FONTS), ...usedFonts], () => drawText(base)).then(fit)
 
   // ── sparkles & stars ───────────────────────────────────
   for (let i = 0, n = ri(6, 14); i < n; i++) {

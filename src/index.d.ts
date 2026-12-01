@@ -1,5 +1,15 @@
 export declare const DEFAULT_TEXT: string
 
+export interface Font {
+  family: string
+  weight: number
+  /** Stylesheet declaring the face, loaded when the font is picked. Omit for faces already on the page. */
+  css?: string
+}
+
+/** The default font set: 抖音美好体 first, then the 中文网字计划 web fonts (via npmmirror). */
+export declare const FONTS: Font[]
+
 export declare function randomSeed(): string
 
 export interface RenderOptions {
@@ -7,8 +17,8 @@ export interface RenderOptions {
   text?: string
   /** Same text + seed gives the same poster. Random when omitted. */
   seed?: string
-  /** Use only these already-declared font faces and load nothing from the network. */
-  fonts?: { family: string; weight: number }[]
+  /** Pick from these instead of FONTS. */
+  fonts?: Font[]
 }
 
 export interface RenderResult {
