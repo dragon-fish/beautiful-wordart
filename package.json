@@ -1,7 +1,7 @@
 {
   "name": "wordart",
   "version": "0.1.0",
-  "description": "Randomized \"ugly WordArt\" posters in the browser — 我已经完全学会了设计",
+  "description": "❤️一键生成随机精美海报❤️",
   "type": "module",
   "exports": {
     ".": {
