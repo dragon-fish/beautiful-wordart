@@ -58,7 +58,7 @@
     </footer>
     <script type="module">
       import { render, randomSeed } from './src/index.js'
-      import { domToPng } from './vendor/modern-screenshot.js'
+      import { domToPng } from 'https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.mjs'
 
       const $ = (id) => document.getElementById(id)
       const poster = $('poster'), frame = $('frame'), input = $('text')

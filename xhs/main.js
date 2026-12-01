@@ -1,5 +1,5 @@
 import { render, randomSeed } from '../src/index.js'
-import { domToCanvas } from '../vendor/modern-screenshot.js'
+import { domToCanvas } from 'modern-screenshot'
 import { paintHeadlineForSnapshot } from './paint-headline.js'
 import { toolbarInsets } from './toolbar-layout.js'
 

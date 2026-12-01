@@ -52,7 +52,7 @@ const patchScreenshot = (source) => {
 const trimScreenshot = {
   name: 'trim-modern-screenshot',
   setup(b) {
-    b.onLoad({ filter: /vendor[\\/]modern-screenshot\.js$/ }, async (args) => ({
+    b.onLoad({ filter: /node_modules[\\/]modern-screenshot[\\/]dist[\\/]index\.mjs$/ }, async (args) => ({
       contents: patchScreenshot(await readFile(args.path, 'utf8')),
       loader: 'js',
     }))
@@ -64,7 +64,7 @@ await mkdir(dist)
 
 const licenses = [
   await readFile(here('../LICENSE'), 'utf8'),
-  await readFile(here('../vendor/modern-screenshot.LICENSE'), 'utf8'),
+  await readFile(here('../node_modules/modern-screenshot/LICENSE'), 'utf8'),
 ].map((l) => l.trim()).join('\n\n')
 
 await build({

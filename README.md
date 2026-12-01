@@ -44,7 +44,7 @@ const { seed, width, height, element } = await render(document.querySelector('#p
 
 ## 导出 PNG
 
-演示页用的是 [modern-screenshot](https://github.com/qq15725/modern-screenshot)。`vendor/` 下放的是 4.7.0 版未经修改的 `dist/index.mjs`，MIT 许可证。
+演示页用的是 [modern-screenshot](https://github.com/qq15725/modern-screenshot) 4.7.0（MIT），网页版从 jsDelivr 加载，因为 npmmirror 的白名单里没有它。小红书版从 devDependency 打包。
 
 ## 开发
 
