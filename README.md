@@ -1,3 +1,5 @@
+<img src="icon.png" width="128" align="right" alt="" />
+
 # Beautiful WordArt
 
 > 我已经完全学会了设计
@@ -33,10 +35,11 @@ const { seed, width, height, element } = await render(document.querySelector('#p
 
 ## 开发
 
-不需要构建步骤，在仓库根目录起一个静态服务器即可：
+不需要构建步骤，起一个静态服务器即可：
 
 ```sh
-python3 -m http.server
+bun install
+bun run dev
 ```
 
 ## 来源

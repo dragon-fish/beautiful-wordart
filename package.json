@@ -9,11 +9,27 @@
       "default": "./src/index.js"
     }
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "sideEffects": false,
-  "keywords": ["wordart", "poster", "meme", "chinese-fonts"],
-  "repository": { "type": "git", "url": "git+https://github.com/dragon-fish/beautiful-wordart.git" },
+  "keywords": [
+    "wordart",
+    "poster",
+    "meme",
+    "chinese-fonts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dragon-fish/beautiful-wordart.git"
+  },
   "homepage": "https://pages.epb.wiki/beautiful-wordart/",
   "author": "dragon-fish",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.8"
+  },
+  "scripts": {
+    "dev": "serve ."
+  }
 }
