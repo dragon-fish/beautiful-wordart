@@ -13,7 +13,7 @@
   "sideEffects": false,
   "keywords": ["wordart", "poster", "meme", "chinese-fonts"],
   "repository": { "type": "git", "url": "git+https://github.com/dragon-fish/beautiful-wordart.git" },
-  "homepage": "https://dragon-fish.github.io/beautiful-wordart/",
+  "homepage": "https://pages.epb.wiki/beautiful-wordart/",
   "author": "dragon-fish",
   "license": "MIT"
 }
