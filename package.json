@@ -27,9 +27,12 @@
   "author": "dragon-fish",
   "license": "MIT",
   "devDependencies": {
+    "acorn": "^8.19.0",
+    "esbuild": "^0.28.2",
     "serve": "^14.2.8"
   },
   "scripts": {
-    "dev": "serve ."
+    "dev": "serve .",
+    "build:xhs": "node xhs/build.mjs"
   }
 }

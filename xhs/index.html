@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>我已经完全学会了设计</title>
+    <!--
+      Xiaohongshu mini tool shell. The container loads it offline under a strict
+      CSP: every resource is in the zip, scripts come from files only, and the
+      oldest WebView is Chrome 61 (no flex gap, inset, two-position color stops).
+    -->
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { background: #000; }
+      body { min-height: 100vh; color: #000; }
+      #toolbar {
+        display: flex; flex-wrap: wrap; align-items: center;
+        padding: 10px 12px;
+        padding-top: calc(10px + var(--poster-inset-top, 0px));
+        padding-top: calc(10px + max(env(safe-area-inset-top, 0px), var(--poster-inset-top, 0px)));
+        padding-left: calc(12px + var(--poster-inset-left, 0px));
+        padding-left: calc(12px + max(env(safe-area-inset-left, 0px), var(--poster-inset-left, 0px)));
+        padding-right: calc(12px + var(--poster-inset-right, 0px));
+        padding-right: calc(12px + max(env(safe-area-inset-right, 0px), var(--poster-inset-right, 0px)));
+        background: #c0c0c0; border-bottom: 3px outset #fff;
+        font: 15px/1.4 system-ui, sans-serif;
+      }
+      #toolbar input {
+        margin: 4px 6px 4px 0; min-height: 38px;
+        flex: 1 1 100%; min-width: 0; padding: 4px 8px; font: inherit;
+        border: 2px inset #fff; background: #fff;
+      }
+      #toolbar button {
+        margin: 4px 6px 4px 0; min-height: 38px;
+        padding: 4px 14px; font: inherit; background: #c0c0c0; color: #000;
+        border: 2px outset #fff; cursor: pointer; white-space: nowrap;
+      }
+      #toolbar button:active { border-style: inset; }
+      #toolbar button:disabled { color: #808080; cursor: wait; }
+      #toast { color: #000080; font-size: 13px; }
+      #viewport {
+        padding: 12px;
+        padding-left: calc(12px + var(--poster-inset-posterLeft, 0px));
+        padding-right: calc(12px + var(--poster-inset-posterRight, 0px));
+        display: flex; justify-content: center;
+      }
+      #frame { position: relative; overflow: hidden; }
+      #poster > .wordart { transform-origin: 0 0; }
+      #poster-placeholder { display: block; padding: 28px 12px; color: #fff; font: 700 22px/1.5 sans-serif; }
+      #source-credit { padding: 4px 12px 12px; text-align: center; color: #bdbdbd; font: 13px/1.6 sans-serif; overflow-wrap: break-word; }
+    </style>
+  </head>
+  <body>
+    <div id="toolbar">
+      <input id="text" aria-label="海报文字" maxlength="40" placeholder="我 已经 完全 学会了 设计" />
+      <button type="button" id="generate">生成</button>
+      <button type="button" id="reroll">换一张</button>
+      <button type="button" id="download">保存相册</button>
+      <button type="button" id="share" hidden>分享工具</button>
+      <span id="toast" role="status"></span>
+    </div>
+    <div id="viewport"><div id="frame"><div id="poster"><span id="poster-placeholder">我已经完全学会了设计</span></div></div></div>
+    <footer id="source-credit">源自 SILI 机器人的 WordArt · GitHub <code>dragon-fish/beautiful-wordart</code></footer>
+    <script defer src="./app.js"></script>
+  </body>
+</html>

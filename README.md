@@ -24,6 +24,7 @@ const { seed, width, height, element } = await render(document.querySelector('#p
 - `render()` 会清空容器并插入一张固定像素尺寸的海报，尺寸为 1600×900、1200×1200 或 1080×1350 之一。需要缩放时请对 `element` 加 `transform`。
 - 返回的 Promise 在字体加载完成并且标题排版收敛后才 resolve，最多等 10 秒。截图前请先 await 它。
 - 样式会自动注入一次，全部收在 `.wordart` 之下。
+- 传入 `fonts: [{ family, weight }]` 时只使用这些已声明的字体，不会访问网络。
 
 ## 字体
 
@@ -41,6 +42,16 @@ const { seed, width, height, element } = await render(document.querySelector('#p
 bun install
 bun run dev
 ```
+
+## 小红书小工具
+
+`xhs/` 是同一套渲染逻辑的小红书小工具版本。小工具容器是离线的，所以字体改为打包进 zip 的 4 款开源字体子集，通过 `render()` 的 `fonts` 选项传入。另外截图库删掉了需要联网的部分，渐变字在导出前会先画到 canvas 上。
+
+```sh
+bun run build:xhs   # 产出 xhs/dist/ 和 xhs/wordart-xhs.zip
+```
+
+`xhs/check.py` 会在 Chromium 和 WebKit 中模拟容器的 CSP 与 `window.xhs` 做冒烟测试，用法写在文件头部。`xhs/fonts/subset.py` 用于重新生成字体子集。
 
 ## 来源
 
