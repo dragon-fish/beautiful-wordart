@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我已经完全学会了设计 · Beautiful WordArt</title>
+    <!--
+      Playground for src/index.js. Query params: text, seed; the address bar
+      is always a permalink to the poster on screen.
+    -->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { background: #000; }
+      body { min-height: 100vh; color: #000; }
+      #toolbar {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        padding: 10px 12px; background: #c0c0c0; border-bottom: 3px outset #fff;
+        font: 15px/1.4 system-ui, sans-serif;
+      }
+      #toolbar input {
+        flex: 1 1 240px; min-width: 0; padding: 4px 8px; font: inherit;
+        border: 2px inset #fff; background: #fff;
+      }
+      #toolbar button {
+        padding: 4px 14px; font: inherit; background: #c0c0c0;
+        border: 2px outset #fff; cursor: pointer; white-space: nowrap; color: #000;
+      }
+      #toolbar button:active { border-style: inset; }
+      #toolbar button:disabled { color: #808080; cursor: wait; }
+      #toast { color: #000080; font-size: 13px; }
+      #viewport { padding: 12px; display: flex; justify-content: center; }
+      #frame { position: relative; overflow: hidden; }
+      #poster > .wordart { transform-origin: 0 0; }
+      #footer {
+        padding: 4px 12px 16px; text-align: center; color: #888;
+        font: 13px/1.8 system-ui, sans-serif;
+      }
+      #footer a { color: #ccc; }
+      #footer a:hover { color: #ffd400; }
+    </style>
+  </head>
+  <body>
+    <form id="toolbar">
+      <input id="text" maxlength="40" placeholder="我 已经 完全 学会了 设计" />
+      <button type="submit">生成</button>
+      <button type="button" id="reroll">换一张</button>
+      <button type="button" id="download">下载 PNG</button>
+      <button type="button" id="share">复制链接</button>
+      <span id="toast"></span>
+    </form>
+    <div id="viewport"><div id="frame"><div id="poster"></div></div></div>
+    <footer id="footer">
+      <a href="https://github.com/dragon-fish/beautiful-wordart" target="_blank" rel="noopener">GitHub</a> ·
+      源自 <a href="https://github.com/project-epb/SILI-agent" target="_blank" rel="noopener">SILI 机器人</a>
+      的 <code>wordart</code> 贴纸 ·
+      <a href="https://blog.epb.wiki/">小鱼君的博客</a>
+    </footer>
+    <script type="module">
+      import { render, randomSeed } from './src/index.js'
+      import { domToPng } from './vendor/modern-screenshot.js'
+
+      const $ = (id) => document.getElementById(id)
+      const poster = $('poster'), frame = $('frame'), input = $('text')
+      const params = new URLSearchParams(location.search)
+      input.value = params.get('text') || ''
+      let current = { seed: params.get('seed') || randomSeed() }
+
+      let toastTimer
+      const toast = (msg) => {
+        $('toast').textContent = msg
+        clearTimeout(toastTimer)
+        toastTimer = setTimeout(() => ($('toast').textContent = ''), 3000)
+      }
+
+      // The poster has a fixed pixel size; scale it down to fit the window.
+      const fitView = () => {
+        const el = poster.firstElementChild
+        if (!el) return
+        const w = el.offsetWidth, h = el.offsetHeight
+        const availW = document.documentElement.clientWidth - 24
+        const availH = window.innerHeight - $('toolbar').offsetHeight - $('footer').offsetHeight - 24
+        const k = Math.min(1, availW / w, Math.max(availH, 240) / h)
+        el.style.transform = `scale(${k})`
+        frame.style.width = w * k + 'px'
+        frame.style.height = h * k + 'px'
+      }
+      addEventListener('resize', fitView)
+
+      let job = 0
+      const go = async (seed) => {
+        const text = input.value.trim()
+        const u = new URL(location.href)
+        text ? u.searchParams.set('text', text) : u.searchParams.delete('text')
+        u.searchParams.set('seed', seed)
+        history.replaceState(null, '', u)
+        const mine = ++job
+        const done = render(poster, { text, seed })
+        fitView()
+        const result = await done
+        if (mine === job) current = result
+      }
+      $('toolbar').onsubmit = (e) => { e.preventDefault(); go(current.seed) }
+      $('reroll').onclick = () => go(randomSeed())
+      go(current.seed)
+
+      $('download').onclick = async (e) => {
+        const btn = e.currentTarget
+        const el = poster.firstElementChild
+        btn.disabled = true
+        toast('正在出图…')
+        try {
+          await document.fonts.ready
+          // Export at the poster's own size: the on-screen copy is scaled down, and
+          // without explicit dimensions the capture uses the scaled bounding box.
+          const url = await domToPng(el, {
+            width: el.offsetWidth,
+            height: el.offsetHeight,
+            style: { transform: 'none' },
+          })
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `wordart-${new URL(location.href).searchParams.get('seed')}.png`
+          a.click()
+          toast('已下载')
+        } catch (err) {
+          console.error(err)
+          toast(`出图失败：${err?.message || err}`)
+        } finally {
+          btn.disabled = false
+        }
+      }
+
+      $('share').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(location.href)
+          toast('链接已复制，打开就是同一张')
+        } catch (err) {
+          toast(`复制失败：${err?.message || err}`)
+        }
+      }
+    </script>
+  </body>
+</html>

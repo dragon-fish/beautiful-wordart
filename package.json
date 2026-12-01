@@ -1,0 +1,19 @@
+{
+  "name": "wordart",
+  "version": "0.1.0",
+  "description": "Randomized \"ugly WordArt\" posters in the browser — 我已经完全学会了设计",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src"],
+  "sideEffects": false,
+  "keywords": ["wordart", "poster", "meme", "chinese-fonts"],
+  "repository": { "type": "git", "url": "git+https://github.com/dragon-fish/beautiful-wordart.git" },
+  "homepage": "https://dragon-fish.github.io/beautiful-wordart/",
+  "author": "dragon-fish",
+  "license": "MIT"
+}
