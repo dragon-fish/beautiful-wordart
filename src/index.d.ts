@@ -7,6 +7,8 @@ export interface RenderOptions {
   text?: string
   /** Same text + seed gives the same poster. Random when omitted. */
   seed?: string
+  /** Use only these already-declared font faces and load nothing from the network. */
+  fonts?: { family: string; weight: number }[]
 }
 
 export interface RenderResult {

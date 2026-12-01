@@ -8,7 +8,7 @@ export default `
     background: #000;
     font-family: 'Douyin Sans', sans-serif;
   }
-  .wordart .layer { position: absolute; inset: 0; }
+  .wordart .layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 
   /* ── WordArt text ───────────────────────────────────────── */
   .wordart .stage {
@@ -54,8 +54,9 @@ export default `
     white-space: nowrap;
     overflow: hidden;
   }
-  .wordart .win .btns { display: flex; gap: 3px; flex: none; }
+  .wordart .win .btns { display: flex; flex: none; }
   .wordart .win .btns span {
+    margin-left: 3px;
     width: 1.3em; height: 1.15em;
     background: #c0c0c0;
     border: 2px outset #fff;
@@ -66,8 +67,8 @@ export default `
   .wordart .win .menu { padding: 0.25em 0.6em; white-space: nowrap; overflow: hidden; }
   .wordart .win .menu span { margin-right: 1.4em; }
   .wordart .win .canvas { position: absolute; border: 3px inset #fff; overflow: hidden; }
-  .wordart .win .palette { position: absolute; display: flex; gap: 2px; }
-  .wordart .win .palette i { width: 1.4em; height: 1.4em; border: 2px inset #fff; display: block; }
+  .wordart .win .palette { position: absolute; display: flex; }
+  .wordart .win .palette i { margin-right: 2px; width: 1.4em; height: 1.4em; border: 2px inset #fff; display: block; }
   .wordart .btn98 {
     display: inline-block;
     border: 2px outset #fff;

@@ -8,7 +8,7 @@
  * before taking a screenshot.
  */
 import * as Fonts from './fonts.js'
-import CSS from './style.js'
+import STYLE from './style.js'
 
 export const DEFAULT_TEXT = '我 已经 完全 学会了 设计'
 
@@ -18,17 +18,19 @@ const injectStyle = () => {
   if (document.getElementById('wordart-style')) return
   const style = document.createElement('style')
   style.id = 'wordart-style'
-  style.textContent = CSS
+  style.textContent = STYLE
   document.head.append(style)
 }
 
 /**
  * @param {HTMLElement} container
- * @param {{ text?: string, seed?: string }} [options]
+ * @param {{ text?: string, seed?: string, fonts?: { family: string, weight: number }[] }} [options]
  *   text: spaces split it into chunks; without spaces it is cut into 1–3 character chunks.
+ *   fonts: use only these already-declared faces and load nothing from the network
+ *   (offline hosts such as the Xiaohongshu mini tool).
  * @returns {Promise<{ seed: string, width: number, height: number, element: HTMLElement }>}
  */
-export function render(container, { text, seed } = {}) {
+export function render(container, { text, seed, fonts } = {}) {
   injectStyle()
   const TEXT = (text || DEFAULT_TEXT).trim()
   const SEED = String(seed || randomSeed())
@@ -63,6 +65,9 @@ export function render(container, { text, seed } = {}) {
     return a
   }
 
+  // Old WebViews drop a background they cannot parse; give them a plainer one.
+  const fallback = (background, plain) => (CSS.supports('background', background) ? background : plain)
+
   const el = (tag, props = {}, style = {}) => {
     const e = document.createElement(tag)
     Object.assign(e, props)
@@ -78,7 +83,8 @@ export function render(container, { text, seed } = {}) {
   // ── canvas ─────────────────────────────────────────────
   const [W, H] = pick([[1600, 900], [1600, 900], [1200, 1200], [1080, 1350]])
   const root = el('div', { className: 'wordart' }, { width: W + 'px', height: H + 'px' })
-  container.replaceChildren(root)
+  container.textContent = ''
+  container.append(root)
   const U = Math.min(W, H) / 900 // size unit
 
   // ── background ─────────────────────────────────────────
@@ -107,14 +113,15 @@ export function render(container, { text, seed } = {}) {
     () => `repeating-radial-gradient(circle at ${cx}% ${cy}%, ${cols.map((c, i) => `${c} ${i * 30}px ${(i + 1) * 30}px`).join(',')})`,
     () => `repeating-linear-gradient(${ri(20, 70)}deg, ${cols.map((c, i) => `${c} ${i * 50}px ${(i + 1) * 50}px`).join(',')})`,
   ]
-  bg.style.background = pick(backgrounds)()
+  bg.style.background = fallback(pick(backgrounds)(), `linear-gradient(135deg, ${cols.join(',')})`)
   root.append(bg)
 
   // vaporwave floor sometimes
   if (chance(0.25)) {
+    const lineA = pick(LOUD), lineB = pick(LOUD)
     const floor = el('div', {}, {
       position: 'absolute', left: '-50%', right: '-50%', bottom: '-10%', height: '45%',
-      background: `repeating-linear-gradient(90deg, transparent 0 78px, ${pick(LOUD)} 78px 82px), repeating-linear-gradient(0deg, transparent 0 58px, ${pick(LOUD)} 58px 62px), ${pick(DARK)}`,
+      background: `repeating-linear-gradient(90deg, transparent 0px, transparent 78px, ${lineA} 78px, ${lineA} 82px), repeating-linear-gradient(0deg, transparent 0px, transparent 58px, ${lineB} 58px, ${lineB} 62px), ${pick(DARK)}`,
       transform: 'perspective(400px) rotateX(60deg)', transformOrigin: 'bottom',
     })
     root.append(floor)
@@ -141,7 +148,7 @@ export function render(container, { text, seed } = {}) {
     const sz = ri(30, 50)
     const corners = shuffle([{ left: 0, top: 0 }, { right: 0, top: 0 }, { left: 0, bottom: 0 }, { right: 0, bottom: 0 }]).slice(0, ri(1, 2))
     for (const c of corners) {
-      const st = { position: 'absolute', width: ri(160, 300) * U + 'px', height: ri(120, 220) * U + 'px', background: `conic-gradient(${a} 25%, ${b} 0 50%, ${a} 0 75%, ${b} 0) 0 0/${sz}px ${sz}px` }
+      const st = { position: 'absolute', width: ri(160, 300) * U + 'px', height: ri(120, 220) * U + 'px', background: fallback(`conic-gradient(${a} 25%, ${b} 0 50%, ${a} 0 75%, ${b} 0) 0 0/${sz}px ${sz}px`, `repeating-linear-gradient(45deg, ${a} 0px, ${a} ${sz}px, ${b} ${sz}px, ${b} ${sz * 2}px)`) }
       for (const k in c) st[k] = c[k] + 'px'
       root.append(el('div', {}, st))
     }
@@ -169,11 +176,12 @@ export function render(container, { text, seed } = {}) {
       left: (pal ? 3 : 0.5) * 20 * U + 'px', right: 0.5 * 20 * U + 'px', top: top + 'px', bottom: (pal ? 2.6 : 0.5) * 20 * U + 'px',
     })
     const ccols = shuffle(LOUD)
-    canvas.style.background = pick([
+    const canvasBackground = pick([
       `radial-gradient(circle at 50% 55%, ${ccols[0]} 0%, ${ccols[1]} 35%, ${ccols[2]} 70%, ${pick(DARK)} 100%)`,
       `linear-gradient(${ri(0, 360)}deg, ${ccols.slice(0, 4).join(',')})`,
       `repeating-conic-gradient(from 5deg at 50% 60%, ${ccols[0]} 0 8deg, ${ccols[1]} 8deg 16deg)`,
     ])
+    canvas.style.background = fallback(canvasBackground, `linear-gradient(135deg, ${ccols.slice(0, 4).join(',')})`)
     win.append(canvas)
     if (pal) {
       const p = el('div', { className: 'palette' }, { left: 3 * 20 * U + 'px', bottom: 0.4 * 20 * U + 'px' })
@@ -218,7 +226,7 @@ export function render(container, { text, seed } = {}) {
     // RGB glitch
     (fs) => ({ color: pick(['#fff', '#ffee00', '#000']), textShadow: `${fs * 0.03}px 0 0 #ff0040, ${-fs * 0.03}px 0 0 #00e5ff, 0 ${fs * 0.03}px 0 #33ff00` }),
     // ice / candy two-tone gradient
-    (fs) => { const [a, b] = shuffle(LOUD); return { cls: 'fill-clip', backgroundImage: `linear-gradient(180deg, ${a} 0 50%, ${b} 50% 100%)`, webkitTextStroke: `${fs * 0.03}px #fff`, filter: `${dropChain('#000', 3, Math.ceil(fs * 0.01))}` } },
+    (fs) => { const [a, b] = shuffle(LOUD); return { cls: 'fill-clip', backgroundImage: `linear-gradient(180deg, ${a} 0%, ${a} 50%, ${b} 50%, ${b} 100%)`, webkitTextStroke: `${fs * 0.03}px #fff`, filter: `${dropChain('#000', 3, Math.ceil(fs * 0.01))}` } },
     // outline only
     (fs) => ({ color: 'transparent', webkitTextStroke: `${fs * 0.03}px ${pick(LOUD)}`, textShadow: `${fs * 0.04}px ${fs * 0.04}px 0 ${pick(LOUD)}` }),
     // thin weight + gaudy shadow (like plain-font memes)
@@ -234,6 +242,7 @@ export function render(container, { text, seed } = {}) {
   const { WEB: WEB_FONTS, LOCAL: LOCAL_FONTS, style: fontStyle } = Fonts
   const usedFonts = new Set()
   const pickFont = () => {
+    if (fonts) return pick(fonts)
     const f = chance(0.3) ? pick(LOCAL_FONTS) : pick(WEB_FONTS)
     if (f.css) usedFonts.add(f)
     return f
@@ -350,8 +359,8 @@ export function render(container, { text, seed } = {}) {
     error: () => {
       const w = el('div', { className: 'win deco' }, { width: 420 * U + 'px', fontSize: 19 * U + 'px' })
       w.innerHTML = `<div class="title"><span></span><span class="btns"><span>×</span></span></div>
-        <div style="display:flex;align-items:center;gap:${16 * U}px;padding:${20 * U}px">
-          <div style="flex:none;width:${44 * U}px;height:${44 * U}px;border-radius:50%;background:#e81123;color:#fff;font:bold ${28 * U}px/${44 * U}px sans-serif;text-align:center">✕</div>
+        <div style="display:flex;align-items:center;padding:${20 * U}px">
+          <div style="flex:none;margin-right:${16 * U}px;width:${44 * U}px;height:${44 * U}px;border-radius:50%;background:#e81123;color:#fff;font:bold ${28 * U}px/${44 * U}px sans-serif;text-align:center">✕</div>
           <div class="m"></div>
         </div>
         <div style="text-align:center;padding-bottom:${12 * U}px"><span class="btn98">确定</span></div>`
@@ -371,7 +380,7 @@ export function render(container, { text, seed } = {}) {
       return d
     },
     tape: () => el('div', { className: 'deco', textContent: '🚧 施工中 🚧 施工中 🚧' }, {
-      background: 'repeating-linear-gradient(45deg,#ffd400 0 22px,#111 22px 44px)', padding: `${8 * U}px ${20 * U}px`,
+      background: 'repeating-linear-gradient(45deg,#ffd400 0px,#ffd400 22px,#111 22px,#111 44px)', padding: `${8 * U}px ${20 * U}px`,
       color: '#fff', fontSize: 28 * U + 'px', webkitTextStroke: `${1 * U}px #000`, textShadow: '2px 2px 0 #000', whiteSpace: 'nowrap',
       fontFamily: "Douyin Sans, var(--emoji)",
     }),
@@ -403,7 +412,9 @@ export function render(container, { text, seed } = {}) {
     }
   }
   drawText(base)
-  const ready = Fonts.load([...LOCAL_FONTS, ...usedFonts], () => drawText(base)).then(fit)
+  const ready = fonts
+    ? document.fonts.ready.then(fit)
+    : Fonts.load([...LOCAL_FONTS, ...usedFonts], () => drawText(base)).then(fit)
 
   // ── sparkles & stars ───────────────────────────────────
   for (let i = 0, n = ri(6, 14); i < n; i++) {
